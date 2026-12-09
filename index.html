@@ -1261,7 +1261,13 @@
                 </div>
                 <div class="modal-field-group">
                     <label class="modal-field-label" for="projUrl">Link Aplikasi / Website *</label>
-                    <input type="url" id="projUrl" class="form-control" placeholder="https://sho-diq.github.io/..." required>
+                    <div style="display: flex; gap: 8px; align-items: stretch;">
+                        <input type="url" id="projUrl" class="form-control" placeholder="https://sho-diq.github.io/..." required style="flex: 1;">
+                        <button type="button" id="btnAutoFillAI" class="add-project-btn" style="border-radius: 10px; padding: 0 14px; white-space: nowrap;" title="Isi otomatis judul, deskripsi, tag, dan kategori dari URL menggunakan AI">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> Auto-Isi AI
+                        </button>
+                    </div>
+                    <p id="aiAutoFillNotice" class="modal-inline-notice"></p>
                 </div>
                 <div class="modal-field-group">
                     <label class="modal-field-label" for="projImageUrl">URL Gambar (atau upload/paste di bawah)</label>
@@ -1915,7 +1921,127 @@
         const projImagePreview = document.getElementById('projImagePreview');
         const fileNotice = document.getElementById('fileNotice');
         const btnSaveProject = document.getElementById('btnSaveProject');
+        const btnAutoFillAI = document.getElementById('btnAutoFillAI');
+        const aiAutoFillNotice = document.getElementById('aiAutoFillNotice');
         let uploadedDataUrl = '';
+
+        // ====== AUTO-ISI FORM PROYEK DENGAN GEMINI AI DARI URL ======
+        async function autoFillProjectFromUrl() {
+            const urlInputEl = document.getElementById('projUrl');
+            const targetUrl = urlInputEl ? urlInputEl.value.trim() : '';
+
+            if (aiAutoFillNotice) {
+                aiAutoFillNotice.classList.remove('show');
+                aiAutoFillNotice.style.color = '#f87171';
+            }
+
+            if (!targetUrl) {
+                if (aiAutoFillNotice) {
+                    aiAutoFillNotice.textContent = 'Tempelkan link aplikasi/website terlebih dahulu sebelum klik Auto-Isi AI.';
+                    aiAutoFillNotice.classList.add('show');
+                }
+                if (urlInputEl) urlInputEl.focus();
+                return;
+            }
+
+            const apiKey = '';
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            const systemPrompt = 'Anda adalah asisten kurator portofolio profesional untuk Shodiq Ridwanu (ASN BBGTK Jawa Barat & Digital Creator). Tugas Anda adalah menganalisis informasi dari URL aplikasi/web yang diberikan pengguna (gunakan Google Search jika perlu untuk memeriksa konten/judul/deskripsi halaman tersebut) lalu menghasilkan metadata proyek portofolio yang akurat, ringkas, dan profesional dalam Bahasa Indonesia dan Bahasa Inggris.';
+            const userQuery = `Analisis URL berikut dan buatkan detail kartu portofolio proyeknya: ${targetUrl}`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                tools: [{ google_search: {} }],
+                systemInstruction: {
+                    parts: [{ text: systemPrompt }]
+                },
+                generationConfig: {
+                    responseMimeType: 'application/json',
+                    responseSchema: {
+                        type: 'OBJECT',
+                        properties: {
+                            titleId: { type: 'STRING', description: 'Judul proyek yang ringkas dan menarik dalam Bahasa Indonesia' },
+                            titleEn: { type: 'STRING', description: 'Concise and professional project title in English' },
+                            category: {
+                                type: 'STRING',
+                                enum: ['web', 'edtech', 'social', 'web edtech'],
+                                description: 'Pilih kategori paling sesuai: web, edtech, social, atau web edtech'
+                            },
+                            tags: {
+                                type: 'ARRAY',
+                                items: { type: 'STRING' },
+                                description: '2 sampai 3 tag singkat seperti Web App, EdTech, AI, Google Apps Script'
+                            },
+                            descId: { type: 'STRING', description: 'Deskripsi 1-2 kalimat profesional dalam Bahasa Indonesia tentang fungsi utama proyek' },
+                            descEn: { type: 'STRING', description: 'Professional 1-2 sentence description in English about the core function' }
+                        },
+                        required: ['titleId', 'titleEn', 'category', 'tags', 'descId', 'descEn']
+                    }
+                }
+            };
+
+            if (btnAutoFillAI) {
+                btnAutoFillAI.disabled = true;
+                btnAutoFillAI.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menganalisis...';
+            }
+
+            try {
+                let response = null;
+                const delays = [1000, 2000, 4000];
+                for (let attempt = 0; attempt <= delays.length; attempt++) {
+                    response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (response.ok || attempt === delays.length) break;
+                    await new Promise(resolve => setTimeout(resolve, delays[attempt]));
+                }
+
+                if (!response || !response.ok) {
+                    throw new Error('Gagal memanggil layanan AI.');
+                }
+
+                const result = await response.json();
+                const rawJson = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (!rawJson) {
+                    throw new Error('Respons AI kosong.');
+                }
+
+                const parsed = JSON.parse(rawJson);
+
+                if (parsed.titleId) document.getElementById('projTitleId').value = parsed.titleId;
+                if (parsed.titleEn) document.getElementById('projTitleEn').value = parsed.titleEn;
+                if (parsed.category) document.getElementById('projCategory').value = parsed.category;
+                if (Array.isArray(parsed.tags) && parsed.tags.length > 0) {
+                    document.getElementById('projTags').value = parsed.tags.join(', ');
+                }
+                if (parsed.descId) document.getElementById('projDescId').value = parsed.descId;
+                if (parsed.descEn) document.getElementById('projDescEn').value = parsed.descEn;
+
+                if (aiAutoFillNotice) {
+                    aiAutoFillNotice.style.color = '#4ade80';
+                    aiAutoFillNotice.textContent = 'Isian berhasil di-generate oleh AI! Silakan tinjau atau tempel screenshot (Ctrl+V) lalu simpan.';
+                    aiAutoFillNotice.classList.add('show');
+                }
+            } catch (_) {
+                if (aiAutoFillNotice) {
+                    aiAutoFillNotice.style.color = '#f87171';
+                    aiAutoFillNotice.textContent = 'Tidak dapat mengambil detail otomatis dari link ini (pastikan URL publik/terindeks) atau isi secara manual.';
+                    aiAutoFillNotice.classList.add('show');
+                }
+            } finally {
+                if (btnAutoFillAI) {
+                    btnAutoFillAI.disabled = false;
+                    btnAutoFillAI.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> Auto-Isi AI';
+                }
+            }
+        }
+
+        if (btnAutoFillAI) {
+            btnAutoFillAI.addEventListener('click', autoFillProjectFromUrl);
+        }
 
         function updatePreviewImage(src) {
             if (!projImagePreview) return;
