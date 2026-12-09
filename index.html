@@ -551,6 +551,7 @@
         .projects-section { padding: 100px 8%; background: var(--bg-dark); border-top: 1px solid rgba(255, 255, 255, 0.03); }
         .projects-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 40px; flex-wrap: wrap; gap: 20px; }
 
+        .project-actions-bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
         .project-filters { display: flex; gap: 10px; flex-wrap: wrap; }
         .filter-btn {
             background: rgba(255, 255, 255, 0.05);
@@ -569,6 +570,54 @@
             border-color: var(--kemdikbud-blue);
         }
 
+        .add-project-btn {
+            background: rgba(251, 191, 36, 0.14);
+            border: 1px solid rgba(251, 191, 36, 0.45);
+            color: var(--kemdikbud-gold);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.25s ease;
+        }
+        .add-project-btn:hover {
+            background: var(--kemdikbud-gold);
+            color: #050b14;
+        }
+
+        .admin-controls-inline {
+            display: none;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .admin-controls-inline.active {
+            display: inline-flex;
+        }
+
+        .exit-admin-btn {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: var(--text-muted);
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
+        .exit-admin-btn:hover {
+            color: #fff;
+            border-color: #f87171;
+        }
+
         .projects-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px; }
         .project-card {
             background: var(--bg-card);
@@ -577,6 +626,27 @@
             transition: all 0.4s ease;
             position: relative; overflow: hidden;
             display: flex; flex-direction: column; justify-content: space-between;
+        }
+        .project-card.featured-card {
+            border-color: rgba(251, 191, 36, 0.35);
+            box-shadow: 0 8px 25px rgba(251, 191, 36, 0.08);
+        }
+        .featured-ribbon {
+            position: absolute;
+            top: 28px;
+            right: 28px;
+            background: rgba(5, 11, 20, 0.85);
+            backdrop-filter: blur(6px);
+            border: 1px solid rgba(251, 191, 36, 0.5);
+            color: var(--kemdikbud-gold);
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            z-index: 2;
         }
         .project-card:hover {
             transform: translateY(-10px);
@@ -589,6 +659,80 @@
         .project-card h3 { font-size: 1.2rem; margin-bottom: 10px; font-weight: 600; }
         .project-card p { color: var(--text-muted); font-size: 0.9rem; line-height: 1.6; margin-bottom: 20px; }
 
+        .project-card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .project-card-actions {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .card-icon-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: var(--text-muted);
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            transition: all 0.2s ease;
+        }
+        .card-icon-btn:hover {
+            background: var(--kemdikbud-blue);
+            border-color: var(--kemdikbud-light-blue);
+            color: #fff;
+        }
+        .card-icon-btn.copied {
+            background: rgba(34, 197, 94, 0.2);
+            border-color: #22c55e;
+            color: #4ade80;
+        }
+
+        .project-count-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--kemdikbud-light-blue);
+            background: rgba(0, 180, 255, 0.1);
+            border: 1px solid rgba(0, 180, 255, 0.25);
+            padding: 4px 12px;
+            border-radius: 20px;
+            margin-left: 10px;
+            vertical-align: middle;
+        }
+
+        .sync-status-badge {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 6px;
+        }
+        .project-img { width: 100%; height: 180px; border-radius: 10px; background: #1e293b; object-fit: cover; margin-bottom: 20px; }
+        .project-tags { display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap; }
+        .tag { font-size: 0.75rem; padding: 4px 10px; background: rgba(0, 180, 255, 0.1); color: var(--kemdikbud-light-blue); border-radius: 20px; font-weight: 600; }
+        .project-card h3 { font-size: 1.2rem; margin-bottom: 10px; font-weight: 600; }
+        .project-card p { color: var(--text-muted); font-size: 0.9rem; line-height: 1.6; margin-bottom: 20px; }
+
+        .project-card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
         .project-link {
             display: inline-flex; align-items: center; gap: 8px;
             color: var(--kemdikbud-light-blue);
@@ -598,6 +742,89 @@
             background: none; border: none; padding: 0;
         }
         .project-link:hover { color: var(--kemdikbud-gold); }
+
+        .delete-custom-btn {
+            background: rgba(239, 68, 68, 0.12);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #f87171;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+        .delete-custom-btn:hover {
+            background: #ef4444;
+            color: #fff;
+        }
+
+        /* ====== MODAL TAMBAH PROYEK MANUAL ====== */
+        .add-project-modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(5, 11, 20, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 99999;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .add-project-modal.active { display: flex !important; }
+
+        .add-project-modal-content {
+            background: var(--bg-card);
+            border: 1px solid rgba(0, 180, 255, 0.25);
+            border-radius: 20px;
+            width: 100%;
+            max-width: 560px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 26px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.85);
+            animation: fadeInModal 0.3s ease-out;
+        }
+
+        .modal-field-group { margin-bottom: 14px; }
+        .modal-field-label {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+
+        .modal-inline-notice {
+            font-size: 0.78rem;
+            color: #f87171;
+            margin-top: 6px;
+            display: none;
+        }
+        .modal-inline-notice.show { display: block; }
+
+        .img-preview-box {
+            margin-top: 8px;
+            width: 100%;
+            height: 140px;
+            border-radius: 10px;
+            border: 1px dashed rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.02);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+        .img-preview-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
 
         /* ====== MODAL PILIHAN MEDSOS (POPUP) ====== */
         .social-modal {
@@ -931,79 +1158,117 @@
     <section id="projects" class="projects-section">
         <div class="projects-header">
             <div>
-                <h2 class="section-title" style="margin-bottom: 10px; text-align: left;" data-id="Proyek <span>Terbaru</span>" data-en="Recent <span>Projects</span>">Proyek <span>Terbaru</span></h2>
+                <h2 class="section-title" style="margin-bottom: 10px; text-align: left;">
+                    <span data-id="Proyek <span>Terbaru</span>" data-en="Recent <span>Projects</span>">Proyek <span>Terbaru</span></span>
+                    <span class="project-count-pill" id="projectCountBadge">4 Karya</span>
+                </h2>
                 <p style="color: var(--text-muted);" data-id="Kumpulan aplikasi sistem informasi instansi dan karya digital." data-en="Collection of institutional information systems and digital works.">Kumpulan aplikasi sistem informasi instansi dan karya digital.</p>
+                <div class="sync-status-badge" id="syncStatusBadge"></div>
             </div>
-            <div class="project-filters">
-                <button type="button" class="filter-btn active" data-filter="all" data-id="Semua" data-en="All">Semua</button>
-                <button type="button" class="filter-btn" data-filter="web" data-id="Web &amp; Sistem" data-en="Web &amp; Systems">Web &amp; Sistem</button>
-                <button type="button" class="filter-btn" data-filter="edtech" data-id="EdTech &amp; Media" data-en="EdTech &amp; Media">EdTech &amp; Media</button>
-                <button type="button" class="filter-btn" data-filter="social" data-id="Kreator Otomotif" data-en="Automotive Creator">Kreator Otomotif</button>
+            <div class="project-actions-bar">
+                <div class="project-filters">
+                    <button type="button" class="filter-btn active" data-filter="all" data-id="Semua" data-en="All">Semua</button>
+                    <button type="button" class="filter-btn" data-filter="web" data-id="Web &amp; Sistem" data-en="Web &amp; Systems">Web &amp; Sistem</button>
+                    <button type="button" class="filter-btn" data-filter="edtech" data-id="EdTech &amp; Media" data-en="EdTech &amp; Media">EdTech &amp; Media</button>
+                    <button type="button" class="filter-btn" data-filter="social" data-id="Kreator Otomotif" data-en="Automotive Creator">Kreator Otomotif</button>
+                </div>
+                <div class="admin-controls-inline" id="adminControlsInline">
+                    <button type="button" class="add-project-btn" id="btnOpenAddProjectModal" data-id="+ Tambah Proyek" data-en="+ Add Project">
+                        <i class="fa-solid fa-plus"></i> Tambah Proyek
+                    </button>
+                    <button type="button" class="exit-admin-btn" id="btnExitAdmin">
+                        <i class="fa-solid fa-lock"></i> Keluar Admin
+                    </button>
+                </div>
             </div>
         </div>
-        <div class="projects-grid">
-            <!-- PROYEK BARU: RODA PUTAR PELATIHAN -->
-            <div class="project-card" data-category="web edtech">
-                <div>
-                    <img src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=600" alt="Roda Putar Pelatihan" class="project-img">
-                    <div class="project-tags">
-                        <span class="tag">EdTech</span>
-                        <span class="tag">Interactive App</span>
-                    </div>
-                    <h3 data-id="Roda Putar Pelatihan (IFP)" data-en="Training Spin Wheel (IFP)">Roda Putar Pelatihan (IFP)</h3>
-                    <p data-id="Aplikasi roda undian interaktif berbasis web untuk memandu sesi presentasi dan pelatihan guru pada layar Interactive Flat Panel (IFP), lengkap dengan unduh urutan tampil." data-en="Interactive web-based spin wheel app designed to facilitate teacher training and presentation sessions on Interactive Flat Panels (IFP), complete with drawn-order download.">Aplikasi roda undian interaktif berbasis web untuk memandu sesi presentasi dan pelatihan guru pada layar Interactive Flat Panel (IFP), lengkap dengan unduh urutan tampil.</p>
-                </div>
-                <a href="https://sho-diq.github.io/rodaputar/" target="_blank" rel="noopener noreferrer" class="project-link" data-id="Buka Aplikasi" data-en="Open App">
-                    Buka Aplikasi <i class="fa-solid fa-arrow-up-right-from-square"></i>
-                </a>
-            </div>
-
-            <div class="project-card" data-category="web">
-                <div>
-                    <img src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=600" alt="Penomoran BMN" class="project-img">
-                    <div class="project-tags">
-                        <span class="tag">Web Apps</span>
-                        <span class="tag">Google Apps Script</span>
-                    </div>
-                    <h3 data-id="Aplikasi Penomoran BMN BBGTK" data-en="BBGTK State Asset Numbering App">Aplikasi Penomoran BMN BBGTK</h3>
-                    <p data-id="Sistem informasi penomoran Barang Milik Negara terintegrasi database Google Spreadsheet untuk otomatisasi surat dan rekapitulasi." data-en="State Asset (BMN) numbering information system integrated with Google Sheets database for letter automation and recapitulation.">Sistem informasi penomoran Barang Milik Negara terintegrasi database Google Spreadsheet untuk otomatisasi surat dan rekapitulasi.</p>
-                </div>
-                <a href="https://karimunkotak.github.io/PenomoranForm-BMN-BBGTKJABAR/" target="_blank" rel="noopener noreferrer" class="project-link" data-id="Buka Aplikasi" data-en="Open App">
-                    Buka Aplikasi <i class="fa-solid fa-arrow-up-right-from-square"></i>
-                </a>
-            </div>
-
-            <div class="project-card" data-category="web">
-                <div>
-                    <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=600" alt="SIM PBJ" class="project-img">
-                    <div class="project-tags">
-                        <span class="tag">System Design</span>
-                        <span class="tag">Pengadaan</span>
-                    </div>
-                    <h3 data-id="SIM PBJ BBGTK Jawa Barat" data-en="SIM PBJ BBGTK West Java">SIM PBJ BBGTK Jawa Barat</h3>
-                    <p data-id="Sistem Informasi Manajemen Pengadaan Barang dan Jasa untuk mendukung standarisasi dan efisiensi alur kerja Pejabat Pembuat Komitmen (PPK)." data-en="Procurement Management Information System supporting standardization and workflow efficiency for Commitment Making Officers (PPK).">Sistem Informasi Manajemen Pengadaan Barang dan Jasa untuk mendukung standarisasi dan efisiensi alur kerja Pejabat Pembuat Komitmen (PPK).</p>
-                </div>
-                <a href="https://pbjbbgtkjabar.github.io/SIM/" target="_blank" rel="noopener noreferrer" class="project-link" data-id="Buka Sistem" data-en="Open System">
-                    Buka Sistem <i class="fa-solid fa-arrow-up-right-from-square"></i>
-                </a>
-            </div>
-
-            <div class="project-card" data-category="social">
-                <div>
-                    <img src="https://images.unsplash.com/photo-1611162617474-5b21e879e113?w=600" alt="Si Karimun Kotak" class="project-img">
-                    <div class="project-tags">
-                        <span class="tag">Digital Creator</span>
-                        <span class="tag">Automotive</span>
-                    </div>
-                    <h3 data-id="Si Karimun Kotak (Multiplatform)" data-en="Si Karimun Kotak (Multiplatform)">Si Karimun Kotak (Multiplatform)</h3>
-                    <p data-id="Media kreator konten otomotif Suzuki Karimun Kotak seputar ulasan, tips perawatan, modifikasi, dan kampanye digital via TikTok &amp; Reels." data-en="Suzuki Karimun Kotak automotive content creator covering reviews, maintenance tips, modifications, and digital campaigns via TikTok &amp; Reels.">Media kreator konten otomotif Suzuki Karimun Kotak seputar ulasan, tips perawatan, modifikasi, dan kampanye digital via TikTok &amp; Reels.</p>
-                </div>
-                <button type="button" id="btnOpenSocialModal" class="project-link" data-id="Pilih Media Sosial" data-en="Choose Social Media">
-                    Pilih Media Sosial <i class="fa-solid fa-share-nodes"></i>
-                </button>
-            </div>
-        </div>
+        <div class="projects-grid" id="projectsGrid"></div>
     </section>
+
+    <!-- MODAL PIN ADMIN -->
+    <div class="social-modal" id="adminPinModal" role="dialog" aria-modal="true" aria-labelledby="adminPinModalTitle">
+        <div class="social-modal-content" style="text-align: left;">
+            <div class="social-modal-header">
+                <h3 id="adminPinModalTitle"><i class="fa-solid fa-shield-halved" style="color: var(--kemdikbud-gold); margin-right: 8px;"></i>Akses Laman Admin</h3>
+                <button type="button" class="close-modal" id="closeAdminPinModal" aria-label="Tutup">&times;</button>
+            </div>
+            <form id="adminPinForm">
+                <div class="modal-field-group">
+                    <label class="modal-field-label" for="adminPinInput">Masukkan PIN Admin</label>
+                    <input type="password" id="adminPinInput" class="form-control" placeholder="••••" autocomplete="off" required>
+                    <p id="adminPinError" class="modal-inline-notice">PIN Admin tidak sesuai.</p>
+                </div>
+                <button type="submit" class="submit-btn" id="btnSubmitPin" style="margin-top: 8px;">
+                    <i class="fa-solid fa-unlock"></i> Masuk Mode Admin
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL TAMBAH / EDIT PROYEK -->
+    <div class="add-project-modal" id="addProjectModal" role="dialog" aria-modal="true" aria-labelledby="addProjectModalTitle">
+        <div class="add-project-modal-content">
+            <div class="social-modal-header">
+                <h3 id="addProjectModalTitle" style="color:#fff; font-size:1.15rem; font-weight:600;" data-id="Tambah Kartu Proyek Baru" data-en="Add New Project Card">Tambah Kartu Proyek Baru</h3>
+                <button type="button" class="close-modal" id="closeAddProjectModal" aria-label="Tutup">&times;</button>
+            </div>
+            <form id="addProjectForm">
+                <input type="hidden" id="editProjectId" value="">
+                <div class="modal-field-group">
+                    <label class="modal-field-label" for="projTitleId">Judul Proyek (ID) *</label>
+                    <input type="text" id="projTitleId" class="form-control" placeholder="Contoh: {SR} TeksToVoice PRO" required>
+                </div>
+                <div class="modal-field-group">
+                    <label class="modal-field-label" for="projTitleEn">Project Title (EN) - opsional</label>
+                    <input type="text" id="projTitleEn" class="form-control" placeholder="Optional English title">
+                </div>
+                <div class="input-group" style="margin-bottom: 14px;">
+                    <div>
+                        <label class="modal-field-label" for="projCategory">Kategori Filter *</label>
+                        <select id="projCategory" class="form-control" style="background:#0a1526;">
+                            <option value="web">Web &amp; Sistem</option>
+                            <option value="edtech">EdTech &amp; Media</option>
+                            <option value="social">Kreator Otomotif</option>
+                            <option value="web edtech">Web &amp; EdTech</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="modal-field-label" for="projTags">Tags (pisah koma)</label>
+                        <input type="text" id="projTags" class="form-control" placeholder="Web App, TTS, AI">
+                    </div>
+                </div>
+                <div class="modal-field-group">
+                    <label class="modal-field-label" for="projUrl">Link Aplikasi / Website *</label>
+                    <input type="url" id="projUrl" class="form-control" placeholder="https://sho-diq.github.io/..." required>
+                </div>
+                <div class="modal-field-group">
+                    <label class="modal-field-label" for="projImageUrl">URL Gambar (atau upload file ke Google Drive di bawah)</label>
+                    <input type="url" id="projImageUrl" class="form-control" placeholder="https://raw.githubusercontent.com/... atau https://lh3.googleusercontent.com/...">
+                </div>
+                <div class="modal-field-group">
+                    <label class="modal-field-label" for="projImageFile">Upload Gambar ke Google Drive (max 4MB)</label>
+                    <input type="file" id="projImageFile" accept="image/*" class="form-control" style="padding: 9px 12px;">
+                    <p id="fileNotice" class="modal-inline-notice"></p>
+                    <div class="img-preview-box" id="projImagePreview">Preview gambar muncul di sini</div>
+                </div>
+                <div class="modal-field-group" style="display:flex; align-items:center; gap:8px;">
+                    <input type="checkbox" id="projFeatured" style="width:16px; height:16px; accent-color:#fbbf24;">
+                    <label for="projFeatured" style="font-size:0.85rem; color:var(--kemdikbud-gold); cursor:pointer;">Tandai sebagai Karya Unggulan (Featured)</label>
+                </div>
+                <div class="modal-field-group">
+                    <label class="modal-field-label" for="projDescId">Deskripsi Proyek (ID) *</label>
+                    <textarea id="projDescId" class="form-control" style="height: 85px; margin-bottom: 8px;" placeholder="Jelaskan fungsi utama proyek..." required></textarea>
+                </div>
+                <div class="modal-field-group">
+                    <label class="modal-field-label" for="projDescEn">Project Description (EN) - opsional</label>
+                    <textarea id="projDescEn" class="form-control" style="height: 75px; margin-bottom: 14px;" placeholder="Optional English description"></textarea>
+                </div>
+                <button type="submit" class="submit-btn" id="btnSaveProject">
+                    <i class="fa-solid fa-cloud-arrow-up"></i> Simpan ke Google Sheets
+                </button>
+            </form>
+        </div>
+    </div>
 
     <div class="social-modal" id="socialModal" role="dialog" aria-modal="true" aria-labelledby="socialModalTitle">
         <div class="social-modal-content">
@@ -1073,6 +1338,191 @@
     </footer>
 
     <script>
+        // URL Web App Google Apps Script terhubung:
+        const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbzBXF1aaR7V3uEZ5nQJfKepGbRcByUn8sM6maqkWAP0AO3EjHTm5zy81Saz4oQul02H5g/exec';
+
+        const STORAGE_KEY = 'sr_portfolio_custom_projects_v1';
+        const ADMIN_SESSION_KEY = 'sr_portfolio_admin_authed_v1';
+        const ADMIN_PIN_SESSION_KEY = 'sr_portfolio_admin_pin_v1';
+        const FALLBACK_LOCAL_PIN = '2026';
+        const DEFAULT_IMG = 'https://images.unsplash.com/photo-1461749280684-dccba630e2f6?w=600';
+
+        const DEFAULT_PROJECTS = [
+            {
+                id: 'rodaputar',
+                isCustom: false,
+                featured: true,
+                category: 'web edtech',
+                image: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=600',
+                tags: ['EdTech', 'Interactive App'],
+                titleId: 'Roda Putar Pelatihan (IFP)',
+                titleEn: 'Training Spin Wheel (IFP)',
+                descId: 'Aplikasi roda undian interaktif berbasis web untuk memandu sesi presentasi dan pelatihan guru pada layar Interactive Flat Panel (IFP), lengkap dengan unduh urutan tampil.',
+                descEn: 'Interactive web-based spin wheel app designed to facilitate teacher training and presentation sessions on Interactive Flat Panels (IFP), complete with drawn-order download.',
+                url: 'https://sho-diq.github.io/rodaputar/',
+                ctaId: 'Buka Aplikasi',
+                ctaEn: 'Open App',
+                actionType: 'link'
+            },
+            {
+                id: 'bmn-numbering',
+                isCustom: false,
+                featured: false,
+                category: 'web',
+                image: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=600',
+                tags: ['Web Apps', 'Google Apps Script'],
+                titleId: 'Aplikasi Penomoran BMN BBGTK',
+                titleEn: 'BBGTK State Asset Numbering App',
+                descId: 'Sistem informasi penomoran Barang Milik Negara terintegrasi database Google Spreadsheet untuk otomatisasi surat dan rekapitulasi.',
+                descEn: 'State Asset (BMN) numbering information system integrated with Google Sheets database for letter automation and recapitulation.',
+                url: 'https://karimunkotak.github.io/PenomoranForm-BMN-BBGTKJABAR/',
+                ctaId: 'Buka Aplikasi',
+                ctaEn: 'Open App',
+                actionType: 'link'
+            },
+            {
+                id: 'sim-pbj',
+                isCustom: false,
+                featured: false,
+                category: 'web',
+                image: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=600',
+                tags: ['System Design', 'Pengadaan'],
+                titleId: 'SIM PBJ BBGTK Jawa Barat',
+                titleEn: 'SIM PBJ BBGTK West Java',
+                descId: 'Sistem Informasi Manajemen Pengadaan Barang dan Jasa untuk mendukung standarisasi dan efisiensi alur kerja Pejabat Pembuat Komitmen (PPK).',
+                descEn: 'Procurement Management Information System supporting standardization and workflow efficiency for Commitment Making Officers (PPK).',
+                url: 'https://pbjbbgtkjabar.github.io/SIM/',
+                ctaId: 'Buka Sistem',
+                ctaEn: 'Open System',
+                actionType: 'link'
+            },
+            {
+                id: 'karimun-kotak',
+                isCustom: false,
+                featured: false,
+                category: 'social',
+                image: 'https://images.unsplash.com/photo-1611162617474-5b21e879e113?w=600',
+                tags: ['Digital Creator', 'Automotive'],
+                titleId: 'Si Karimun Kotak (Multiplatform)',
+                titleEn: 'Si Karimun Kotak (Multiplatform)',
+                descId: 'Media kreator konten otomotif Suzuki Karimun Kotak seputar ulasan, tips perawatan, modifikasi, dan kampanye digital via TikTok & Reels.',
+                descEn: 'Suzuki Karimun Kotak automotive content creator covering reviews, maintenance tips, modifications, and digital campaigns via TikTok & Reels.',
+                url: '#social',
+                ctaId: 'Pilih Media Sosial',
+                ctaEn: 'Choose Social Media',
+                actionType: 'social-modal'
+            }
+        ];
+
+        let cloudProjects = [];
+
+        // ====== ADMIN ACCESS STATE ======
+        let isAdmin = sessionStorage.getItem(ADMIN_SESSION_KEY) === '1';
+        let activeAdminPin = sessionStorage.getItem(ADMIN_PIN_SESSION_KEY) || '';
+        const adminPinModal = document.getElementById('adminPinModal');
+        const adminPinForm = document.getElementById('adminPinForm');
+        const adminPinInput = document.getElementById('adminPinInput');
+        const adminPinError = document.getElementById('adminPinError');
+        const closeAdminPinModal = document.getElementById('closeAdminPinModal');
+        const btnSubmitPin = document.getElementById('btnSubmitPin');
+
+        function syncAdminUI() {
+            const adminControls = document.getElementById('adminControlsInline');
+            if (adminControls) {
+                adminControls.classList.toggle('active', isAdmin);
+            }
+            if (!isAdmin) {
+                const addModal = document.getElementById('addProjectModal');
+                if (addModal) addModal.classList.remove('active');
+            }
+        }
+
+        function openAdminPinModal() {
+            if (isAdmin) {
+                syncAdminUI();
+                return;
+            }
+            if (adminPinModal) {
+                if (adminPinError) adminPinError.classList.remove('show');
+                if (adminPinInput) adminPinInput.value = '';
+                adminPinModal.classList.add('active');
+                setTimeout(() => adminPinInput && adminPinInput.focus(), 50);
+            }
+        }
+
+        function exitAdminMode() {
+            isAdmin = false;
+            activeAdminPin = '';
+            sessionStorage.removeItem(ADMIN_SESSION_KEY);
+            sessionStorage.removeItem(ADMIN_PIN_SESSION_KEY);
+            syncAdminUI();
+            renderProjects();
+        }
+
+        if (adminPinForm) {
+            adminPinForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const val = adminPinInput ? adminPinInput.value.trim() : '';
+                if (!val) return;
+
+                if (GAS_API_URL) {
+                    if (btnSubmitPin) {
+                        btnSubmitPin.disabled = true;
+                        btnSubmitPin.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Memverifikasi...';
+                    }
+                    try {
+                        const res = await fetch(GAS_API_URL, {
+                            method: 'POST',
+                            body: JSON.stringify({ action: 'verify', pin: val })
+                        });
+                        const data = await res.json();
+                        if (data.status === 'success') {
+                            isAdmin = true;
+                            activeAdminPin = val;
+                            sessionStorage.setItem(ADMIN_SESSION_KEY, '1');
+                            sessionStorage.setItem(ADMIN_PIN_SESSION_KEY, val);
+                            if (adminPinModal) adminPinModal.classList.remove('active');
+                            syncAdminUI();
+                            renderProjects();
+                        } else if (adminPinError) {
+                            adminPinError.textContent = data.message || 'PIN Admin tidak sesuai.';
+                            adminPinError.classList.add('show');
+                        }
+                    } catch (_) {
+                        if (adminPinError) {
+                            adminPinError.textContent = 'Gagal terhubung ke server Google Apps Script.';
+                            adminPinError.classList.add('show');
+                        }
+                    } finally {
+                        if (btnSubmitPin) {
+                            btnSubmitPin.disabled = false;
+                            btnSubmitPin.innerHTML = '<i class="fa-solid fa-unlock"></i> Masuk Mode Admin';
+                        }
+                    }
+                } else {
+                    if (val === FALLBACK_LOCAL_PIN) {
+                        isAdmin = true;
+                        activeAdminPin = val;
+                        sessionStorage.setItem(ADMIN_SESSION_KEY, '1');
+                        sessionStorage.setItem(ADMIN_PIN_SESSION_KEY, val);
+                        if (adminPinModal) adminPinModal.classList.remove('active');
+                        syncAdminUI();
+                        renderProjects();
+                    } else if (adminPinError) {
+                        adminPinError.textContent = 'PIN Admin tidak sesuai.';
+                        adminPinError.classList.add('show');
+                    }
+                }
+            });
+        }
+
+        if (closeAdminPinModal && adminPinModal) {
+            closeAdminPinModal.addEventListener('click', () => adminPinModal.classList.remove('active'));
+            adminPinModal.addEventListener('click', (e) => {
+                if (e.target === adminPinModal) adminPinModal.classList.remove('active');
+            });
+        }
+
         // ====== MOBILE MENU TOGGLE ======
         const menuToggle = document.getElementById('menuToggle');
         const mainNav = document.getElementById('mainNav');
@@ -1112,28 +1562,416 @@
         const langToggle = document.getElementById('langToggle');
         const langText = document.getElementById('langText');
         let currentLang = 'ID';
+        let activeFilter = 'all';
 
-        if (langToggle) {
-            langToggle.addEventListener('click', () => {
-                currentLang = currentLang === 'ID' ? 'EN' : 'ID';
-                langText.textContent = currentLang;
+        function escapeAttr(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
 
-                document.querySelectorAll('[data-id][data-en]').forEach(el => {
-                    const targetText = currentLang === 'EN' ? el.getAttribute('data-en') : el.getAttribute('data-id');
-                    const icon = el.querySelector('i');
-                    if (icon) {
-                        const iconHtml = icon.outerHTML;
-                        el.innerHTML = `${targetText} ${iconHtml}`;
+        function escapeText(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        function getCustomProjects() {
+            if (GAS_API_URL) return cloudProjects;
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (_) {
+                return [];
+            }
+        }
+
+        function saveCustomProjects(list) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        }
+
+        async function loadProjectsFromCloud() {
+            const syncBadge = document.getElementById('syncStatusBadge');
+            if (!GAS_API_URL) {
+                renderProjects();
+                return;
+            }
+            if (syncBadge) {
+                syncBadge.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Memuat proyek terbaru...';
+            }
+            try {
+                const res = await fetch(GAS_API_URL);
+                const data = await res.json();
+                if (data.status === 'success' && Array.isArray(data.projects)) {
+                    cloudProjects = data.projects;
+                    if (syncBadge) syncBadge.innerHTML = '';
+                }
+            } catch (_) {
+                if (syncBadge) {
+                    syncBadge.innerHTML = '<i class="fa-solid fa-circle-exclamation" style="color:#fbbf24;"></i> Mode offline (menampilkan data lokal)';
+                }
+            }
+            renderProjects();
+        }
+
+        function applyFilterToCards() {
+            const cards = document.querySelectorAll('#projectsGrid .project-card');
+            cards.forEach(card => {
+                const cardCategories = (card.getAttribute('data-category') || '').split(' ');
+                const match = activeFilter === 'all' || cardCategories.includes(activeFilter);
+                card.style.display = match ? 'flex' : 'none';
+            });
+        }
+
+        function renderProjects() {
+            const grid = document.getElementById('projectsGrid');
+            const countBadge = document.getElementById('projectCountBadge');
+            if (!grid) return;
+
+            const allProjects = [...getCustomProjects(), ...DEFAULT_PROJECTS];
+            const isEn = currentLang === 'EN';
+
+            if (countBadge) {
+                countBadge.textContent = isEn ? `${allProjects.length} Works` : `${allProjects.length} Karya`;
+            }
+
+            grid.innerHTML = allProjects.map(proj => {
+                const title = isEn ? (proj.titleEn || proj.titleId) : proj.titleId;
+                const desc = isEn ? (proj.descEn || proj.descId) : proj.descId;
+                const ctaText = isEn ? (proj.ctaEn || 'Open App') : (proj.ctaId || 'Buka Aplikasi');
+                const tagsHtml = (proj.tags || [])
+                    .filter(Boolean)
+                    .map(tag => `<span class="tag">${escapeText(tag.trim())}</span>`)
+                    .join('');
+
+                const featuredBadge = proj.featured
+                    ? `<span class="featured-ribbon"><i class="fa-solid fa-star"></i> ${isEn ? 'Featured' : 'Unggulan'}</span>`
+                    : '';
+
+                const actionEl = proj.actionType === 'social-modal'
+                    ? `<button type="button" class="project-link open-social-trigger">${escapeText(ctaText)} <i class="fa-solid fa-share-nodes"></i></button>`
+                    : `<a href="${escapeAttr(proj.url)}" target="_blank" rel="noopener noreferrer" class="project-link">${escapeText(ctaText)} <i class="fa-solid fa-arrow-up-right-from-square"></i></a>`;
+
+                const shareBtn = proj.actionType !== 'social-modal'
+                    ? `<button type="button" class="card-icon-btn copy-proj-link-btn" data-copy-url="${escapeAttr(proj.url)}" title="${isEn ? 'Copy link' : 'Salin link proyek'}"><i class="fa-solid fa-link"></i></button>`
+                    : '';
+
+                const editBtn = (isAdmin && proj.isCustom)
+                    ? `<button type="button" class="card-icon-btn edit-custom-btn" data-edit-id="${escapeAttr(proj.id)}" title="Edit proyek"><i class="fa-solid fa-pen"></i></button>`
+                    : '';
+
+                const deleteBtn = (isAdmin && proj.isCustom)
+                    ? `<button type="button" class="delete-custom-btn" data-delete-id="${escapeAttr(proj.id)}" title="Hapus proyek"><i class="fa-solid fa-trash"></i></button>`
+                    : '';
+
+                return `
+                    <div class="project-card ${proj.featured ? 'featured-card' : ''}" data-category="${escapeAttr(proj.category)}">
+                        ${featuredBadge}
+                        <div>
+                            <img src="${escapeAttr(proj.image || DEFAULT_IMG)}" alt="${escapeAttr(title)}" class="project-img" onerror="this.src='${DEFAULT_IMG}'">
+                            <div class="project-tags">${tagsHtml}</div>
+                            <h3>${escapeText(title)}</h3>
+                            <p>${escapeText(desc)}</p>
+                        </div>
+                        <div class="project-card-footer">
+                            ${actionEl}
+                            <div class="project-card-actions">
+                                ${shareBtn}
+                                ${editBtn}
+                                ${deleteBtn}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const socialModalEl = document.getElementById('socialModal');
+            grid.querySelectorAll('.open-social-trigger').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    if (socialModalEl) socialModalEl.classList.add('active');
+                });
+            });
+
+            grid.querySelectorAll('.copy-proj-link-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const linkToCopy = btn.getAttribute('data-copy-url') || '';
+                    const tempInput = document.createElement('textarea');
+                    tempInput.value = linkToCopy;
+                    tempInput.setAttribute('readonly', '');
+                    tempInput.style.position = 'absolute';
+                    tempInput.style.left = '-9999px';
+                    document.body.appendChild(tempInput);
+                    tempInput.select();
+                    try { document.execCommand('copy'); } catch (_) {}
+                    document.body.removeChild(tempInput);
+
+                    btn.classList.add('copied');
+                    btn.innerHTML = '<i class="fa-solid fa-check"></i>';
+                    setTimeout(() => {
+                        btn.classList.remove('copied');
+                        btn.innerHTML = '<i class="fa-solid fa-link"></i>';
+                    }, 1800);
+                });
+            });
+
+            grid.querySelectorAll('.edit-custom-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    if (!isAdmin) return;
+                    const targetId = btn.getAttribute('data-edit-id');
+                    const target = getCustomProjects().find(item => item.id === targetId);
+                    if (!target) return;
+
+                    document.getElementById('editProjectId').value = target.id;
+                    document.getElementById('addProjectModalTitle').textContent = 'Edit Kartu Proyek';
+                    document.getElementById('projTitleId').value = target.titleId || '';
+                    document.getElementById('projTitleEn').value = target.titleEn || '';
+                    document.getElementById('projCategory').value = target.category || 'web';
+                    document.getElementById('projTags').value = (target.tags || []).join(', ');
+                    document.getElementById('projUrl').value = target.url || '';
+                    document.getElementById('projImageUrl').value = target.image || '';
+                    document.getElementById('projFeatured').checked = Boolean(target.featured);
+                    document.getElementById('projDescId').value = target.descId || '';
+                    document.getElementById('projDescEn').value = target.descEn || '';
+                    uploadedDataUrl = '';
+                    if (fileNotice) fileNotice.classList.remove('show');
+                    updatePreviewImage(target.image || '');
+                    if (addProjectModal) addProjectModal.classList.add('active');
+                });
+            });
+
+            grid.querySelectorAll('.delete-custom-btn').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    if (!isAdmin) return;
+                    const targetId = btn.getAttribute('data-delete-id');
+                    if (GAS_API_URL) {
+                        btn.disabled = true;
+                        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+                        try {
+                            await fetch(GAS_API_URL, {
+                                method: 'POST',
+                                body: JSON.stringify({ action: 'delete', pin: activeAdminPin, id: targetId })
+                            });
+                            await loadProjectsFromCloud();
+                        } catch (_) {
+                            btn.disabled = false;
+                            btn.innerHTML = '<i class="fa-solid fa-trash"></i>';
+                        }
                     } else {
-                        el.innerHTML = targetText;
+                        const updated = getCustomProjects().filter(item => item.id !== targetId);
+                        saveCustomProjects(updated);
+                        renderProjects();
                     }
                 });
+            });
 
-                document.querySelectorAll('[data-placeholder-id][data-placeholder-en]').forEach(el => {
-                    el.placeholder = currentLang === 'EN'
-                        ? el.getAttribute('data-placeholder-en')
-                        : el.getAttribute('data-placeholder-id');
-                });
+            applyFilterToCards();
+        }
+        // ====== MODAL TAMBAH / EDIT PROYEK MANUAL ======
+        const btnOpenAddProjectModal = document.getElementById('btnOpenAddProjectModal');
+        const btnExitAdmin = document.getElementById('btnExitAdmin');
+        const addProjectModal = document.getElementById('addProjectModal');
+        const closeAddProjectModal = document.getElementById('closeAddProjectModal');
+        const addProjectForm = document.getElementById('addProjectForm');
+        const projImageUrl = document.getElementById('projImageUrl');
+        const projImageFile = document.getElementById('projImageFile');
+        const projImagePreview = document.getElementById('projImagePreview');
+        const fileNotice = document.getElementById('fileNotice');
+        const btnSaveProject = document.getElementById('btnSaveProject');
+        let uploadedDataUrl = '';
+
+        function updatePreviewImage(src) {
+            if (!projImagePreview) return;
+            if (src) {
+                projImagePreview.innerHTML = `<img src="${escapeAttr(src)}" alt="Preview" onerror="this.parentElement.textContent='Gagal memuat preview gambar'">`;
+            } else {
+                projImagePreview.textContent = 'Preview gambar muncul di sini';
+            }
+        }
+
+        if (btnOpenAddProjectModal && addProjectModal && closeAddProjectModal) {
+            btnOpenAddProjectModal.addEventListener('click', () => {
+                if (!isAdmin) return;
+                addProjectForm.reset();
+                document.getElementById('editProjectId').value = '';
+                document.getElementById('addProjectModalTitle').textContent = 'Tambah Kartu Proyek Baru';
+                uploadedDataUrl = '';
+                if (fileNotice) fileNotice.classList.remove('show');
+                updatePreviewImage('');
+                addProjectModal.classList.add('active');
+            });
+
+            closeAddProjectModal.addEventListener('click', () => {
+                addProjectModal.classList.remove('active');
+            });
+
+            addProjectModal.addEventListener('click', (e) => {
+                if (e.target === addProjectModal) addProjectModal.classList.remove('active');
+            });
+        }
+
+        if (btnExitAdmin) {
+            btnExitAdmin.addEventListener('click', exitAdminMode);
+        }
+
+        if (projImageUrl) {
+            projImageUrl.addEventListener('input', () => {
+                if (!uploadedDataUrl) {
+                    updatePreviewImage(projImageUrl.value.trim());
+                }
+            });
+        }
+
+        if (projImageFile) {
+            projImageFile.addEventListener('change', (e) => {
+                const file = e.target.files && e.target.files[0];
+                if (fileNotice) fileNotice.classList.remove('show');
+                if (!file) {
+                    uploadedDataUrl = '';
+                    updatePreviewImage(projImageUrl ? projImageUrl.value.trim() : '');
+                    return;
+                }
+                const maxLimit = GAS_API_URL ? 4 * 1024 * 1024 : 900 * 1024;
+                if (file.size > maxLimit) {
+                    if (fileNotice) {
+                        fileNotice.textContent = GAS_API_URL
+                            ? 'Ukuran file maksimal 4MB untuk diunggah ke Google Drive.'
+                            : 'Ukuran file terlalu besar untuk mode lokal (max 900KB). Hubungkan Google Apps Script untuk kapasitas lebih besar.';
+                        fileNotice.classList.add('show');
+                    }
+                    projImageFile.value = '';
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = () => {
+                    uploadedDataUrl = String(reader.result || '');
+                    updatePreviewImage(uploadedDataUrl);
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        if (addProjectForm) {
+            addProjectForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                if (!isAdmin) return;
+                const editId = document.getElementById('editProjectId').value.trim();
+                const titleId = document.getElementById('projTitleId').value.trim();
+                const titleEn = document.getElementById('projTitleEn').value.trim() || titleId;
+                const category = document.getElementById('projCategory').value;
+                const tagsRaw = document.getElementById('projTags').value.trim();
+                const url = document.getElementById('projUrl').value.trim();
+                const imageUrlInput = projImageUrl ? projImageUrl.value.trim() : '';
+                const featured = document.getElementById('projFeatured').checked;
+                const descId = document.getElementById('projDescId').value.trim();
+                const descEn = document.getElementById('projDescEn').value.trim() || descId;
+
+                if (!titleId || !url || !descId) return;
+
+                const tags = tagsRaw
+                    ? tagsRaw.split(',').map(t => t.trim()).filter(Boolean)
+                    : ['Web App'];
+
+                if (GAS_API_URL) {
+                    if (btnSaveProject) {
+                        btnSaveProject.disabled = true;
+                        btnSaveProject.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Mengunggah ke Google Sheets & Drive...';
+                    }
+                    try {
+                        const res = await fetch(GAS_API_URL, {
+                            method: 'POST',
+                            body: JSON.stringify({
+                                action: editId ? 'update' : 'create',
+                                pin: activeAdminPin,
+                                project: {
+                                    id: editId,
+                                    category,
+                                    image: imageUrlInput || DEFAULT_IMG,
+                                    imageBase64: uploadedDataUrl || '',
+                                    tags,
+                                    titleId,
+                                    titleEn,
+                                    descId,
+                                    descEn,
+                                    url,
+                                    featured
+                                }
+                            })
+                        });
+                        const data = await res.json();
+                        if (data.status === 'success') {
+                            addProjectForm.reset();
+                            uploadedDataUrl = '';
+                            updatePreviewImage('');
+                            addProjectModal.classList.remove('active');
+                            await loadProjectsFromCloud();
+                        } else if (fileNotice) {
+                            fileNotice.textContent = data.message || 'Gagal menyimpan ke Google Sheets.';
+                            fileNotice.classList.add('show');
+                        }
+                    } catch (_) {
+                        if (fileNotice) {
+                            fileNotice.textContent = 'Terjadi gangguan jaringan saat menghubungi Google Apps Script.';
+                            fileNotice.classList.add('show');
+                        }
+                    } finally {
+                        if (btnSaveProject) {
+                            btnSaveProject.disabled = false;
+                            btnSaveProject.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Simpan ke Google Sheets';
+                        }
+                    }
+                } else {
+                    const finalImage = uploadedDataUrl || imageUrlInput || DEFAULT_IMG;
+                    const existing = getCustomProjects();
+
+                    if (editId) {
+                        const idx = existing.findIndex(item => item.id === editId);
+                        if (idx !== -1) {
+                            existing[idx] = {
+                                ...existing[idx],
+                                category,
+                                image: finalImage,
+                                tags,
+                                titleId,
+                                titleEn,
+                                descId,
+                                descEn,
+                                url,
+                                featured
+                            };
+                        }
+                    } else {
+                        existing.unshift({
+                            id: 'custom_' + Date.now(),
+                            isCustom: true,
+                            category,
+                            image: finalImage,
+                            tags,
+                            titleId,
+                            titleEn,
+                            descId,
+                            descEn,
+                            url,
+                            featured,
+                            ctaId: 'Buka Aplikasi',
+                            ctaEn: 'Open App',
+                            actionType: 'link'
+                        });
+                    }
+
+                    saveCustomProjects(existing);
+                    addProjectForm.reset();
+                    uploadedDataUrl = '';
+                    if (fileNotice) fileNotice.classList.remove('show');
+                    updatePreviewImage('');
+                    addProjectModal.classList.remove('active');
+                    renderProjects();
+                }
             });
         }
 
@@ -1158,16 +1996,10 @@
         }
 
         // ====== MODAL PILIHAN MEDIA SOSIAL ======
-        const btnOpenSocialModal = document.getElementById('btnOpenSocialModal');
         const socialModal = document.getElementById('socialModal');
         const closeSocialModal = document.getElementById('closeSocialModal');
 
-        if (btnOpenSocialModal && socialModal && closeSocialModal) {
-            btnOpenSocialModal.addEventListener('click', (e) => {
-                e.preventDefault();
-                socialModal.classList.add('active');
-            });
-
+        if (socialModal && closeSocialModal) {
             closeSocialModal.addEventListener('click', () => {
                 socialModal.classList.remove('active');
             });
@@ -1178,11 +2010,22 @@
         }
 
         document.addEventListener('keydown', (e) => {
+            if (e.altKey && e.shiftKey && (e.key === 'A' || e.key === 'a')) {
+                e.preventDefault();
+                openAdminPinModal();
+            }
             if (e.key === 'Escape') {
                 if (cvModal) cvModal.classList.remove('active');
                 if (socialModal) socialModal.classList.remove('active');
+                if (addProjectModal) addProjectModal.classList.remove('active');
+                if (adminPinModal) adminPinModal.classList.remove('active');
             }
         });
+
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('admin') === '1' && !isAdmin) {
+            openAdminPinModal();
+        }
 
         // ====== DOWNLOAD / PRINT CV (STANDALONE CSS + BASE HREF) ======
         const btnDownloadCV = document.getElementById('btnDownloadCV');
@@ -1237,21 +2080,18 @@
 
         // ====== FILTER PROYEK INTERAKTIF ======
         const filterBtns = document.querySelectorAll('.filter-btn');
-        const projectCards = document.querySelectorAll('.project-card');
 
         filterBtns.forEach(btn => {
             btn.addEventListener('click', () => {
                 filterBtns.forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
-                const category = btn.getAttribute('data-filter');
-
-                projectCards.forEach(card => {
-                    const cardCategories = card.getAttribute('data-category').split(' ');
-                    const match = category === 'all' || cardCategories.includes(category);
-                    card.style.display = match ? 'flex' : 'none';
-                });
+                activeFilter = btn.getAttribute('data-filter');
+                applyFilterToCards();
             });
         });
+
+        syncAdminUI();
+        loadProjectsFromCloud();
 
         // ====== WHATSAPP GATEWAY FORM (WITH encodeURIComponent) ======
         const whatsappForm = document.getElementById('whatsappForm');
