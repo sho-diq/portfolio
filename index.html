@@ -809,16 +809,26 @@
         .img-preview-box {
             margin-top: 8px;
             width: 100%;
-            height: 140px;
+            height: 155px;
             border-radius: 10px;
-            border: 1px dashed rgba(255, 255, 255, 0.2);
+            border: 1.5px dashed rgba(0, 180, 255, 0.35);
             background: rgba(255, 255, 255, 0.02);
             display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
+            gap: 6px;
             overflow: hidden;
             color: var(--text-muted);
             font-size: 0.8rem;
+            text-align: center;
+            padding: 10px;
+            cursor: pointer;
+            transition: border-color 0.25s, background 0.25s;
+        }
+        .img-preview-box:hover, .img-preview-box.paste-ready {
+            border-color: var(--kemdikbud-gold);
+            background: rgba(251, 191, 36, 0.05);
         }
         .img-preview-box img {
             width: 100%;
@@ -1220,22 +1230,12 @@
                     <input type="text" id="projTitleId" class="form-control" placeholder="Contoh: {SR} TeksToVoice PRO" required>
                 </div>
                 <div class="modal-field-group">
-                    <label class="modal-field-label" for="projTitleEn">Project Title (EN) - opsional</label>
-                    <input type="text" id="projTitleEn" class="form-control" placeholder="Optional English title">
-                </div>
-                <div class="input-group" style="margin-bottom: 14px;">
-                    <div>
-                        <label class="modal-field-label" for="projCategory">Kategori Filter *</label>
-                        <select id="projCategory" class="form-control" style="background:#0a1526;">
-                            <option value="web">Web &amp; Sistem</option>
-                            <option value="edtech">EdTech &amp; Media</option>
-                            <option value="social">Kreator Otomotif</option>
-                            <option value="web edtech">Web &amp; EdTech</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="modal-field-label" for="projTags">Tags (pisah koma)</label>
-                        <input type="text" id="projTags" class="form-control" placeholder="Web App, TTS, AI">
+                    <label class="modal-field-label" for="projImageFile">Upload File atau Paste Screenshot Langsung (Ctrl + V)</label>
+                    <input type="file" id="projImageFile" accept="image/*" class="form-control" style="padding: 9px 12px;">
+                    <p id="fileNotice" class="modal-inline-notice"></p>
+                    <div class="img-preview-box" id="projImagePreview" tabindex="0" title="Klik di sini lalu tekan Ctrl+V untuk menempel screenshot">
+                        <i class="fa-regular fa-paste" style="font-size:1.3rem; color:var(--kemdikbud-light-blue);"></i>
+                        <span>Preview gambar muncul di sini<br><small style="color:var(--kemdikbud-gold);">Tips: Ambil screenshot lalu tekan <b>Ctrl + V</b> langsung di modal ini</small></span>
                     </div>
                 </div>
                 <div class="modal-field-group">
@@ -1733,8 +1733,151 @@
                     document.getElementById('projTitleId').value = target.titleId || '';
                     document.getElementById('projTitleEn').value = target.titleEn || '';
                     document.getElementById('projCategory').value = target.category || 'web';
+        function getMergedProjects() {
+            const remoteOrLocal = getCustomProjects();
+            const overrideMap = new Map();
+            const deletedIds = new Set();
+            const pureCustom = [];
+
+            remoteOrLocal.forEach(item => {
+                if (!item || !item.id) return;
+                if (item.category === '__DELETED__' || item.titleId === '__DELETED__') {
+                    deletedIds.add(item.id);
+                    return;
+                }
+                const isDefaultId = DEFAULT_PROJECTS.some(def => def.id === item.id);
+                if (isDefaultId) {
+                    overrideMap.set(item.id, { ...item, isDefaultOverride: true });
+                } else {
+                    pureCustom.push(item);
+                }
+            });
+
+            const mergedDefaults = DEFAULT_PROJECTS
+                .filter(def => !deletedIds.has(def.id))
+                .map(def => {
+                    if (overrideMap.has(def.id)) {
+                        const ov = overrideMap.get(def.id);
+                        return {
+                            ...def,
+                            ...ov,
+                            actionType: def.actionType,
+                            ctaId: def.ctaId,
+                            ctaEn: def.ctaEn
+                        };
+                    }
+                    return def;
+                });
+
+            return [...pureCustom, ...mergedDefaults];
+        }
+
+        function renderProjects() {
+            const grid = document.getElementById('projectsGrid');
+            const countBadge = document.getElementById('projectCountBadge');
+            if (!grid) return;
+
+            const allProjects = getMergedProjects();
+            const isEn = currentLang === 'EN';
+
+            if (countBadge) {
+                countBadge.textContent = isEn ? `${allProjects.length} Works` : `${allProjects.length} Karya`;
+            }
+
+            grid.innerHTML = allProjects.map(proj => {
+                const title = isEn ? (proj.titleEn || proj.titleId) : proj.titleId;
+                const desc = isEn ? (proj.descEn || proj.descId) : proj.descId;
+                const ctaText = isEn ? (proj.ctaEn || 'Open App') : (proj.ctaId || 'Buka Aplikasi');
+                const tagsHtml = (proj.tags || [])
+                    .filter(Boolean)
+                    .map(tag => `<span class="tag">${escapeText(tag.trim())}</span>`)
+                    .join('');
+
+                const featuredBadge = proj.featured
+                    ? `<span class="featured-ribbon"><i class="fa-solid fa-star"></i> ${isEn ? 'Featured' : 'Unggulan'}</span>`
+                    : '';
+
+                const actionEl = proj.actionType === 'social-modal'
+                    ? `<button type="button" class="project-link open-social-trigger">${escapeText(ctaText)} <i class="fa-solid fa-share-nodes"></i></button>`
+                    : `<a href="${escapeAttr(proj.url)}" target="_blank" rel="noopener noreferrer" class="project-link">${escapeText(ctaText)} <i class="fa-solid fa-arrow-up-right-from-square"></i></a>`;
+
+                const shareBtn = proj.actionType !== 'social-modal'
+                    ? `<button type="button" class="card-icon-btn copy-proj-link-btn" data-copy-url="${escapeAttr(proj.url)}" title="${isEn ? 'Copy link' : 'Salin link proyek'}"><i class="fa-solid fa-link"></i></button>`
+                    : '';
+
+                const editBtn = isAdmin
+                    ? `<button type="button" class="card-icon-btn edit-custom-btn" data-edit-id="${escapeAttr(proj.id)}" title="Edit proyek"><i class="fa-solid fa-pen"></i></button>`
+                    : '';
+
+                const deleteBtn = isAdmin
+                    ? `<button type="button" class="delete-custom-btn" data-delete-id="${escapeAttr(proj.id)}" title="Hapus proyek"><i class="fa-solid fa-trash"></i></button>`
+                    : '';
+
+                return `
+                    <div class="project-card ${proj.featured ? 'featured-card' : ''}" data-category="${escapeAttr(proj.category)}">
+                        ${featuredBadge}
+                        <div>
+                            <img src="${escapeAttr(proj.image || DEFAULT_IMG)}" alt="${escapeAttr(title)}" class="project-img" onerror="this.src='${DEFAULT_IMG}'">
+                            <div class="project-tags">${tagsHtml}</div>
+                            <h3>${escapeText(title)}</h3>
+                            <p>${escapeText(desc)}</p>
+                        </div>
+                        <div class="project-card-footer">
+                            ${actionEl}
+                            <div class="project-card-actions">
+                                ${shareBtn}
+                                ${editBtn}
+                                ${deleteBtn}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const socialModalEl = document.getElementById('socialModal');
+            grid.querySelectorAll('.open-social-trigger').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    if (socialModalEl) socialModalEl.classList.add('active');
+                });
+            });
+
+            grid.querySelectorAll('.copy-proj-link-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const linkToCopy = btn.getAttribute('data-copy-url') || '';
+                    const tempInput = document.createElement('textarea');
+                    tempInput.value = linkToCopy;
+                    tempInput.setAttribute('readonly', '');
+                    tempInput.style.position = 'absolute';
+                    tempInput.style.left = '-9999px';
+                    document.body.appendChild(tempInput);
+                    tempInput.select();
+                    try { document.execCommand('copy'); } catch (_) {}
+                    document.body.removeChild(tempInput);
+
+                    btn.classList.add('copied');
+                    btn.innerHTML = '<i class="fa-solid fa-check"></i>';
+                    setTimeout(() => {
+                        btn.classList.remove('copied');
+                        btn.innerHTML = '<i class="fa-solid fa-link"></i>';
+                    }, 1800);
+                });
+            });
+
+            grid.querySelectorAll('.edit-custom-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    if (!isAdmin) return;
+                    const targetId = btn.getAttribute('data-edit-id');
+                    const target = getMergedProjects().find(item => item.id === targetId);
+                    if (!target) return;
+
+                    document.getElementById('editProjectId').value = target.id;
+                    document.getElementById('addProjectModalTitle').textContent = 'Edit Kartu Proyek';
+                    document.getElementById('projTitleId').value = target.titleId || '';
+                    document.getElementById('projTitleEn').value = target.titleEn || '';
+                    document.getElementById('projCategory').value = target.category || 'web';
                     document.getElementById('projTags').value = (target.tags || []).join(', ');
-                    document.getElementById('projUrl').value = target.url || '';
+                    document.getElementById('projUrl').value = target.url === '#social' ? 'https://www.instagram.com/sikarimunkotak/' : (target.url || '');
                     document.getElementById('projImageUrl').value = target.image || '';
                     document.getElementById('projFeatured').checked = Boolean(target.featured);
                     document.getElementById('projDescId').value = target.descId || '';
@@ -1750,22 +1893,63 @@
                 btn.addEventListener('click', async () => {
                     if (!isAdmin) return;
                     const targetId = btn.getAttribute('data-delete-id');
+                    const isDefaultProj = DEFAULT_PROJECTS.some(def => def.id === targetId);
+                    const existsInCloud = getCustomProjects().some(item => item.id === targetId);
+
                     if (GAS_API_URL) {
                         btn.disabled = true;
                         btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
                         try {
-                            await fetch(GAS_API_URL, {
-                                method: 'POST',
-                                body: JSON.stringify({ action: 'delete', pin: activeAdminPin, id: targetId })
-                            });
+                            if (isDefaultProj && !existsInCloud) {
+                                await fetch(GAS_API_URL, {
+                                    method: 'POST',
+                                    body: JSON.stringify({
+                                        action: 'create',
+                                        pin: activeAdminPin,
+                                        project: {
+                                            id: targetId,
+                                            category: '__DELETED__',
+                                            titleId: '__DELETED__',
+                                            url: 'https://deleted.local',
+                                            descId: '__DELETED__'
+                                        }
+                                    })
+                                });
+                            } else if (isDefaultProj && existsInCloud) {
+                                await fetch(GAS_API_URL, {
+                                    method: 'POST',
+                                    body: JSON.stringify({
+                                        action: 'update',
+                                        pin: activeAdminPin,
+                                        project: {
+                                            id: targetId,
+                                            category: '__DELETED__',
+                                            titleId: '__DELETED__',
+                                            url: 'https://deleted.local',
+                                            descId: '__DELETED__'
+                                        }
+                                    })
+                                });
+                            } else {
+                                await fetch(GAS_API_URL, {
+                                    method: 'POST',
+                                    body: JSON.stringify({ action: 'delete', pin: activeAdminPin, id: targetId })
+                                });
+                            }
                             await loadProjectsFromCloud();
                         } catch (_) {
                             btn.disabled = false;
                             btn.innerHTML = '<i class="fa-solid fa-trash"></i>';
                         }
                     } else {
-                        const updated = getCustomProjects().filter(item => item.id !== targetId);
-                        saveCustomProjects(updated);
+                        const existing = getCustomProjects();
+                        if (isDefaultProj) {
+                            const filtered = existing.filter(item => item.id !== targetId);
+                            filtered.push({ id: targetId, category: '__DELETED__', titleId: '__DELETED__' });
+                            saveCustomProjects(filtered);
+                        } else {
+                            saveCustomProjects(existing.filter(item => item.id !== targetId));
+                        }
                         renderProjects();
                     }
                 });
@@ -1791,69 +1975,57 @@
             if (src) {
                 projImagePreview.innerHTML = `<img src="${escapeAttr(src)}" alt="Preview" onerror="this.parentElement.textContent='Gagal memuat preview gambar'">`;
             } else {
-                projImagePreview.textContent = 'Preview gambar muncul di sini';
+                projImagePreview.innerHTML = `<i class="fa-regular fa-paste" style="font-size:1.3rem; color:var(--kemdikbud-light-blue);"></i><span>Preview gambar muncul di sini<br><small style="color:var(--kemdikbud-gold);">Tips: Ambil screenshot lalu tekan <b>Ctrl + V</b> langsung di modal ini</small></span>`;
             }
         }
 
-        if (btnOpenAddProjectModal && addProjectModal && closeAddProjectModal) {
-            btnOpenAddProjectModal.addEventListener('click', () => {
-                if (!isAdmin) return;
-                addProjectForm.reset();
-                document.getElementById('editProjectId').value = '';
-                document.getElementById('addProjectModalTitle').textContent = 'Tambah Kartu Proyek Baru';
+        function processSelectedImageFile(file) {
+            if (fileNotice) fileNotice.classList.remove('show');
+            if (!file) {
                 uploadedDataUrl = '';
-                if (fileNotice) fileNotice.classList.remove('show');
-                updatePreviewImage('');
-                addProjectModal.classList.add('active');
-            });
-
-            closeAddProjectModal.addEventListener('click', () => {
-                addProjectModal.classList.remove('active');
-            });
-
-            addProjectModal.addEventListener('click', (e) => {
-                if (e.target === addProjectModal) addProjectModal.classList.remove('active');
-            });
-        }
-
-        if (btnExitAdmin) {
-            btnExitAdmin.addEventListener('click', exitAdminMode);
-        }
-
-        if (projImageUrl) {
-            projImageUrl.addEventListener('input', () => {
-                if (!uploadedDataUrl) {
-                    updatePreviewImage(projImageUrl.value.trim());
+                updatePreviewImage(projImageUrl ? projImageUrl.value.trim() : '');
+                return;
+            }
+            const maxLimit = GAS_API_URL ? 4 * 1024 * 1024 : 900 * 1024;
+            if (file.size > maxLimit) {
+                if (fileNotice) {
+                    fileNotice.textContent = GAS_API_URL
+                        ? 'Ukuran file maksimal 4MB untuk diunggah ke Google Drive.'
+                        : 'Ukuran file terlalu besar untuk mode lokal (max 900KB).';
+                    fileNotice.classList.add('show');
                 }
-            });
+                if (projImageFile) projImageFile.value = '';
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = () => {
+                uploadedDataUrl = String(reader.result || '');
+                updatePreviewImage(uploadedDataUrl);
+            };
+            reader.readAsDataURL(file);
         }
 
+        // Tangkap Paste Screenshot (Ctrl + V) saat modal Tambah/Edit Proyek aktif
+        document.addEventListener('paste', (e) => {
+            if (!addProjectModal || !addProjectModal.classList.contains('active')) return;
+            const items = e.clipboardData && e.clipboardData.items;
+            if (!items) return;
+
+            for (let i = 0; i < items.length; i++) {
+                if (items[i].type && items[i].type.indexOf('image') !== -1) {
+                    const blob = items[i].getAsFile();
+                    if (blob) {
+                        e.preventDefault();
+                        processSelectedImageFile(blob);
+                    }
+                    break;
+                }
+            }
+        });
         if (projImageFile) {
             projImageFile.addEventListener('change', (e) => {
                 const file = e.target.files && e.target.files[0];
-                if (fileNotice) fileNotice.classList.remove('show');
-                if (!file) {
-                    uploadedDataUrl = '';
-                    updatePreviewImage(projImageUrl ? projImageUrl.value.trim() : '');
-                    return;
-                }
-                const maxLimit = GAS_API_URL ? 4 * 1024 * 1024 : 900 * 1024;
-                if (file.size > maxLimit) {
-                    if (fileNotice) {
-                        fileNotice.textContent = GAS_API_URL
-                            ? 'Ukuran file maksimal 4MB untuk diunggah ke Google Drive.'
-                            : 'Ukuran file terlalu besar untuk mode lokal (max 900KB). Hubungkan Google Apps Script untuk kapasitas lebih besar.';
-                        fileNotice.classList.add('show');
-                    }
-                    projImageFile.value = '';
-                    return;
-                }
-                const reader = new FileReader();
-                reader.onload = () => {
-                    uploadedDataUrl = String(reader.result || '');
-                    updatePreviewImage(uploadedDataUrl);
-                };
-                reader.readAsDataURL(file);
+                processSelectedImageFile(file);
             });
         }
 
@@ -1883,11 +2055,13 @@
                         btnSaveProject.disabled = true;
                         btnSaveProject.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Mengunggah ke Google Sheets & Drive...';
                     }
+                    const existsInCloud = editId && getCustomProjects().some(item => item.id === editId);
+                    const apiAction = existsInCloud ? 'update' : 'create';
                     try {
                         const res = await fetch(GAS_API_URL, {
                             method: 'POST',
                             body: JSON.stringify({
-                                action: editId ? 'update' : 'create',
+                                action: apiAction,
                                 pin: activeAdminPin,
                                 project: {
                                     id: editId,
@@ -1932,19 +2106,26 @@
 
                     if (editId) {
                         const idx = existing.findIndex(item => item.id === editId);
+                        const updatedObj = {
+                            id: editId,
+                            isCustom: true,
+                            category,
+                            image: finalImage,
+                            tags,
+                            titleId,
+                            titleEn,
+                            descId,
+                            descEn,
+                            url,
+                            featured,
+                            ctaId: 'Buka Aplikasi',
+                            ctaEn: 'Open App',
+                            actionType: 'link'
+                        };
                         if (idx !== -1) {
-                            existing[idx] = {
-                                ...existing[idx],
-                                category,
-                                image: finalImage,
-                                tags,
-                                titleId,
-                                titleEn,
-                                descId,
-                                descEn,
-                                url,
-                                featured
-                            };
+                            existing[idx] = updatedObj;
+                        } else {
+                            existing.unshift(updatedObj);
                         }
                     } else {
                         existing.unshift({
@@ -1972,159 +2153,6 @@
                     updatePreviewImage('');
                     addProjectModal.classList.remove('active');
                     renderProjects();
-                }
-            });
-        }
-
-        // ====== MODAL LIHAT CV ======
-        const btnViewCV = document.getElementById('btnViewCV');
-        const cvModal = document.getElementById('cvModal');
-        const closeModal = document.getElementById('closeModal');
-
-        if (btnViewCV && cvModal && closeModal) {
-            btnViewCV.addEventListener('click', (e) => {
-                e.preventDefault();
-                cvModal.classList.add('active');
-            });
-
-            closeModal.addEventListener('click', () => {
-                cvModal.classList.remove('active');
-            });
-
-            cvModal.addEventListener('click', (e) => {
-                if (e.target === cvModal) cvModal.classList.remove('active');
-            });
-        }
-
-        // ====== MODAL PILIHAN MEDIA SOSIAL ======
-        const socialModal = document.getElementById('socialModal');
-        const closeSocialModal = document.getElementById('closeSocialModal');
-
-        if (socialModal && closeSocialModal) {
-            closeSocialModal.addEventListener('click', () => {
-                socialModal.classList.remove('active');
-            });
-
-            socialModal.addEventListener('click', (e) => {
-                if (e.target === socialModal) socialModal.classList.remove('active');
-            });
-        }
-
-        document.addEventListener('keydown', (e) => {
-            if (e.altKey && e.shiftKey && (e.key === 'A' || e.key === 'a')) {
-                e.preventDefault();
-                openAdminPinModal();
-            }
-            if (e.key === 'Escape') {
-                if (cvModal) cvModal.classList.remove('active');
-                if (socialModal) socialModal.classList.remove('active');
-                if (addProjectModal) addProjectModal.classList.remove('active');
-                if (adminPinModal) adminPinModal.classList.remove('active');
-            }
-        });
-
-        const urlParams = new URLSearchParams(window.location.search);
-        if (urlParams.get('admin') === '1' && !isAdmin) {
-            openAdminPinModal();
-        }
-
-        // ====== DOWNLOAD / PRINT CV (STANDALONE CSS + BASE HREF) ======
-        const btnDownloadCV = document.getElementById('btnDownloadCV');
-        const cvContentSource = document.getElementById('cvContentSource');
-
-        if (btnDownloadCV && cvContentSource) {
-            btnDownloadCV.addEventListener('click', (e) => {
-                e.preventDefault();
-                const printWindow = window.open('', '_blank');
-                if (!printWindow) return;
-
-                printWindow.document.write(`<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <base href="${window.location.href}">
-    <title>Curriculum Vitae - Shodiq Ridwanu S.M.</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        * { box-sizing: border-box; font-family: 'Poppins', sans-serif; margin: 0; padding: 0; }
-        body { background: #f1f5f9; color: #1e293b; padding: 32px; }
-        .max-w-5xl { max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
-        .bg-white { background: #fff; border-radius: 16px; padding: 24px; border: 1px solid #e2e8f0; }
-        .flex { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
-        .items-start { display: flex; align-items: flex-start; gap: 16px; }
-        .w-14 { width: 56px; height: 56px; }
-        .w-24 { width: 96px; height: 96px; border-radius: 8px; object-fit: cover; border: 1px solid #e2e8f0; }
-        h1 { font-size: 1.4rem; font-weight: 700; color: #0f172a; }
-        h2 { font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; margin-bottom: 12px; }
-        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-        dl.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; font-size: 0.85rem; }
-        dt { color: #64748b; }
-        dd { font-weight: 500; color: #1e293b; word-break: break-word; }
-        .text-emerald-600 { color: #059669; font-weight: 600; }
-        .text-xs { font-size: 0.78rem; color: #64748b; margin-top: 4px; }
-        .text-sm { font-size: 0.85rem; color: #64748b; font-weight: 600; }
-        @media print { body { background: #fff; padding: 0; } }
-    </style>
-</head>
-<body>
-    ${cvContentSource.innerHTML}
-    <script>
-        window.addEventListener('load', function() {
-            setTimeout(function() { window.print(); }, 350);
-        });
-    <\/script>
-</body>
-</html>`);
-                printWindow.document.close();
-            });
-        }
-
-        // ====== FILTER PROYEK INTERAKTIF ======
-        const filterBtns = document.querySelectorAll('.filter-btn');
-
-        filterBtns.forEach(btn => {
-            btn.addEventListener('click', () => {
-                filterBtns.forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-                activeFilter = btn.getAttribute('data-filter');
-                applyFilterToCards();
-            });
-        });
-
-        syncAdminUI();
-        loadProjectsFromCloud();
-
-        // ====== WHATSAPP GATEWAY FORM (WITH encodeURIComponent) ======
-        const whatsappForm = document.getElementById('whatsappForm');
-        const formFeedback = document.getElementById('formFeedback');
-
-        if (whatsappForm) {
-            whatsappForm.addEventListener('submit', (e) => {
-                e.preventDefault();
-                const firstName = document.getElementById('firstName').value.trim();
-                const lastName = document.getElementById('lastName').value.trim();
-                const message = document.getElementById('message').value.trim();
-
-                if (!firstName || !lastName || !message) {
-                    if (formFeedback) {
-                        formFeedback.textContent = currentLang === 'EN'
-                            ? 'Please complete all fields first.'
-                            : 'Mohon lengkapi semua kolom terlebih dahulu.';
-                        formFeedback.classList.add('show');
-                    }
-                    return;
-                }
-
-                const rawText = `Halo Shodiq,\nSaya ${firstName} ${lastName}.\n\nPesan:\n${message}`;
-                const encodedText = encodeURIComponent(rawText);
-                const phone = '6285867775660';
-                window.open(`https://wa.me/${phone}?text=${encodedText}`, '_blank', 'noopener,noreferrer');
-
-                if (formFeedback) {
-                    formFeedback.textContent = currentLang === 'EN'
-                        ? 'Opening WhatsApp...'
-                        : 'Membuka WhatsApp...';
-                    formFeedback.classList.add('show');
                 }
             });
         }
